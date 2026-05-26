@@ -1,0 +1,374 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
+
+/* ── RESET ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── VARIÁVEIS ── */
+:root {
+  --bg:      #070f17;
+  --surface: #0c1824;
+  --border:  rgba(0, 200, 220, 0.18);
+  --cyan:    #00c8dc;
+  --dim:     rgba(0, 200, 220, 0.4);
+  --hit:     #e84040;
+  --near:    #e8a020;
+  --text:    rgba(0, 200, 220, 0.85);
+  --muted:   rgba(0, 200, 220, 0.35);
+}
+
+/* ── BASE ── */
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Grade sutil de fundo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 200, 220, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 200, 220, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── LAYOUT PRINCIPAL ── */
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+}
+
+h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: var(--cyan);
+  text-shadow: 0 0 24px rgba(0, 200, 220, 0.35);
+}
+
+.tagline {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+
+/* ── STATUS ROW ── */
+#status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cyan);
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.stat-val.warn   { color: var(--near); }
+.stat-val.danger { color: var(--hit);  }
+
+.stat-lbl {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+}
+
+/* ── GRID WRAPPER ── */
+#grid-wrap {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  grid-template-rows: 1fr 18px;
+  gap: 4px;
+}
+
+#row-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 3px 0;
+}
+
+.axis-lbl {
+  font-size: 9px;
+  color: var(--muted);
+  text-align: right;
+  padding-right: 5px;
+}
+
+#col-labels {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-around;
+}
+
+/* ── GRADE DE BATALHA ── */
+#battle-grid {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  background: rgba(0, 200, 220, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  overflow: hidden;
+}
+
+.cell:not(.revealed):hover {
+  background: rgba(0, 200, 220, 0.1);
+  border-color: rgba(0, 200, 220, 0.45);
+  transform: scale(1.03);
+}
+
+/* Estado: errou */
+.cell.miss {
+  background: rgba(0, 80, 120, 0.15);
+  border-color: rgba(0, 150, 180, 0.25);
+  cursor: default;
+  animation: reveal 0.3s ease-out;
+}
+
+.cell.miss::after {
+  content: '~';
+  font-size: 15px;
+  color: rgba(0, 180, 200, 0.35);
+}
+
+/* Estado: perto */
+.cell.near {
+  background: rgba(232, 160, 32, 0.08);
+  border-color: rgba(232, 160, 32, 0.4);
+  cursor: default;
+  animation: reveal 0.3s ease-out;
+}
+
+.cell.near::after {
+  content: '◈';
+  font-size: 13px;
+  color: var(--near);
+}
+
+/* Estado: acertou */
+.cell.hit {
+  background: rgba(232, 64, 64, 0.12);
+  border-color: rgba(232, 64, 64, 0.6);
+  cursor: default;
+  animation: hit-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.cell.hit::after {
+  content: '✕';
+  font-size: 16px;
+  color: var(--hit);
+  text-shadow: 0 0 8px var(--hit);
+}
+
+/* Estado: navio revelado na derrota */
+.cell.ship-reveal {
+  background: rgba(232, 64, 64, 0.06);
+  border-color: rgba(232, 64, 64, 0.3);
+  cursor: default;
+}
+
+.cell.ship-reveal::after {
+  content: '▣';
+  font-size: 13px;
+  color: rgba(232, 64, 64, 0.45);
+}
+
+/* ── ANIMAÇÕES DAS CÉLULAS ── */
+@keyframes reveal {
+  from { transform: scale(0.85); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+@keyframes hit-pop {
+  0%   { transform: scale(0.7); }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   }
+}
+
+/* ── ÁREA DE MENSAGEM ── */
+#message-area {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-left-width: 2px;
+  border-radius: 3px;
+  background: var(--surface);
+  min-height: 46px;
+  transition: border-color 0.3s;
+}
+
+#message-area.t-hit  { border-left-color: var(--hit); }
+#message-area.t-near { border-left-color: var(--near); }
+#message-area.t-miss { border-left-color: rgba(0, 150, 180, 0.5); }
+#message-area.t-sys  { border-left-color: var(--border); }
+
+#msg-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  transition: opacity 0.2s;
+}
+
+#msg-coord {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 2px;
+}
+
+/* ── CONTROLES ── */
+#controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+button {
+  font-family: 'Share Tech Mono', monospace;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 8px 20px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+button:hover {
+  border-color: rgba(0, 200, 220, 0.45);
+  color: var(--cyan);
+  background: rgba(0, 200, 220, 0.06);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+#btn-sound {
+  padding: 8px 12px;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* ── OVERLAY DE FIM DE JOGO ── */
+#overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(7, 15, 23, 0.94);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  padding: 20px;
+}
+
+#overlay.active {
+  display: flex;
+  animation: fade-in 0.4s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#ov-emoji {
+  font-size: 44px;
+  margin-bottom: 4px;
+}
+
+#ov-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(20px, 5vw, 32px);
+  font-weight: 700;
+  letter-spacing: 5px;
+}
+
+.win  #ov-title { color: var(--cyan); }
+.lose #ov-title { color: var(--hit);  }
+
+#ov-sub {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  max-width: 300px;
+  line-height: 1.6;
+}
+
+#ov-stats {
+  display: flex;
+  gap: 32px;
+  padding: 12px 28px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin: 4px 0;
+}
+
+#btn-again {
+  padding: 10px 28px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}

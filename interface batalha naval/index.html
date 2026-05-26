@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batalha Naval</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <header>
+      <h1>BATALHA NAVAL</h1>
+      <p class="tagline">Operação Profundidade Zero</p>
+    </header>
+
+    <div id="status-row">
+      <div class="stat">
+        <div class="stat-val" id="torpedos">8</div>
+        <div class="stat-lbl">TORPEDOS</div>
+      </div>
+      <div class="sep"></div>
+      <div class="stat">
+        <div class="stat-val" id="disparos">0</div>
+        <div class="stat-lbl">DISPAROS</div>
+      </div>
+      <div class="sep"></div>
+      <div class="stat">
+        <div class="stat-val" id="precisao">—</div>
+        <div class="stat-lbl">PRECISÃO</div>
+      </div>
+    </div>
+
+    <div id="grid-wrap">
+      <div id="row-labels">
+        <span class="axis-lbl">A</span>
+        <span class="axis-lbl">B</span>
+        <span class="axis-lbl">C</span>
+        <span class="axis-lbl">D</span>
+        <span class="axis-lbl">E</span>
+      </div>
+      <div id="battle-grid"></div>
+      <div></div>
+      <div id="col-labels">
+        <span class="axis-lbl">1</span>
+        <span class="axis-lbl">2</span>
+        <span class="axis-lbl">3</span>
+        <span class="axis-lbl">4</span>
+        <span class="axis-lbl">5</span>
+      </div>
+    </div>
+
+    <div id="message-area" class="t-sys">
+      <div id="msg-text">Sistema pronto. Selecione uma coordenada.</div>
+      <div id="msg-coord"></div>
+    </div>
+
+    <div id="controls">
+      <button id="btn-restart">↺ Nova Missão</button>
+      <button id="btn-sound">🔊</button>
+    </div>
+
+  </div>
+
+  <!-- Overlay de fim de jogo -->
+  <div id="overlay">
+    <div id="ov-emoji"></div>
+    <div id="ov-title"></div>
+    <div id="ov-sub"></div>
+    <div id="ov-stats">
+      <div class="stat">
+        <div class="stat-val" id="ov-shots"></div>
+        <div class="stat-lbl">DISPAROS</div>
+      </div>
+      <div class="sep"></div>
+      <div class="stat">
+        <div class="stat-val" id="ov-left"></div>
+        <div class="stat-lbl">RESTANTES</div>
+      </div>
+    </div>
+    <button id="btn-again">Jogar Novamente</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
